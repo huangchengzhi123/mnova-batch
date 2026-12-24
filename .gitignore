@@ -19,6 +19,7 @@ dist/
 **/jobs/
 **/summary.*
 **/report.html
+!scripts/report.html
 **/pdata/
 **/acqus
 **/acqu
