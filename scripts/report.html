@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Mnova Batch · NMR</title>
+<style>
+:root{--ink:#142d39;--muted:#586e76;--line:#dbe4e6;--teal:#00766d;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+header{background:#102d3c;color:white}.wrap{max-width:1380px;margin:auto;padding:0 4%}.bar,.inline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{min-height:70px}.spacer{flex:1}.brand{font-size:20px;font-weight:670;letter-spacing:-.5px}.mark{height:30px;width:46px}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,3.2vw,31px);letter-spacing:-.8px;line-height:1.35}h2{font-size:17px}
+small,.small{color:var(--muted);font-size:12px}header small{color:#aed6d2}.lead{padding:30px 0 18px}.lead p{color:var(--muted);margin-top:6px}
+button,input,select,a{font:inherit;color:inherit}button,input,select,.link{border:1px solid var(--line);border-radius:7px;background:white;padding:7px 12px}
+button,select,a,summary{cursor:pointer}a{text-decoration:none;font-weight:600;color:var(--teal)}
+a:hover,button:hover{color:var(--teal);border-color:#87bab2}button:focus-visible,a:focus-visible{outline:3px solid #d1a43d}
+header button{border-color:#52717b;background:transparent;color:white;font-size:12px}header button:hover{color:#a0e5db}
+#stats{display:flex;gap:22px;padding:14px 0 22px;flex-wrap:wrap}.stat{font-size:13px;color:var(--muted);border-left:3px solid #b3c8cc;padding-left:12px;display:flex;align-items:center;gap:10px}
+.stat strong{font:600 22px/1.25 var(--mono);color:var(--ink)}.stat:first-child{border-color:var(--teal)}
+section,aside,details{background:white;border:1px solid var(--line);border-radius:13px;min-width:0}
+main{display:grid;grid-template-columns:minmax(230px,26%) minmax(0,1fr);gap:16px;align-items:start}
+aside{overflow:hidden}.tools{padding:18px 16px 16px;display:grid;gap:10px}.tools input,.tools select{width:100%;min-width:0;background:#f8fafb}
+#samples{max-height:640px;overflow:auto}.item{display:block;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 16px 16px 19px;width:100%;text-align:left;overflow-wrap:anywhere}
+.item[aria-pressed=true]{background:#e8f7f3;box-shadow:inset 4px 0 var(--teal)}.item b{display:block;font-size:14px;margin:6px 0}
+.badge{background:#eff3f5;color:#49616c;border-radius:5px;font-size:12px;line-height:1.5;padding:3px 8px;font-weight:600}
+.preview,.verified{color:#056c5d;background:#ddf3eb}.failed,.blocked,.warning{color:#9b461e;background:#fff1e7}
+#panel{padding:22px 24px}#title{overflow-wrap:anywhere;line-height:1.4;font-size:19px;margin:11px 0 6px}
+#meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}#files{margin:18px 0 0;gap:7px}.link{font-size:13px;padding:6px 10px}
+.chip{font:600 13px var(--mono);padding:3px 0}.mono{font-family:var(--mono)}.warning,.notice{padding:10px 14px;border-radius:7px;margin:13px 0;overflow-wrap:anywhere}
+.notice{background:#edf4fa;color:#334e68}.charthead{border-top:1px solid var(--line);margin-top:22px;padding-top:17px}
+#readout{color:var(--teal);font:600 13px var(--mono)}#reset{padding:5px 9px;font-size:12px}
+canvas{display:block;width:100%;height:315px;margin:12px 0 6px;touch-action:none;cursor:crosshair}
+#labels{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}#labels button{font:13px var(--mono);color:var(--teal);padding:4px 8px}
+#blurb{background:#f6f9fa;padding:20px;border-radius:8px;margin-top:18px;white-space:pre-line;overflow-wrap:anywhere}
+details{margin-top:15px;padding:14px 17px;overflow-wrap:anywhere}summary{font-weight:600}
+li{margin:6px 0}footer{margin:26px 0 36px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){.bar{min-height:60px}.bar small{display:none}main{grid-template-columns:1fr}#panel{padding:16px}.tools{grid-template-columns:1fr 1fr}.tools h2{grid-column:1/3}#samples{max-height:205px}canvas{height:245px}.lead{padding-top:20px}#stats{gap:12px}.stat{padding-left:7px}}
+@media print{body{background:white}header,aside,.tools,#reset,#files,details,#labels{display:none}main{display:block}#panel{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<svg class="mark" viewBox="0 0 48 30" aria-hidden="true"><path d="M1 24H10L12 15L14 24H18L21 3L24 24H28L31 10L33 24H36L38 18L40 24H47" fill="none" stroke="#78e0c9" stroke-linejoin="round" stroke-width="2.3"/></svg>
+<span class="brand">Mnova Batch</span><small>LOCAL NMR WORKSPACE</small><span class="spacer"></span><button id="lang">English</button>
+</div></header>
+<div class="wrap">
+<div class="lead inline"><div><h1 id="heading"></h1><p id="description"></p></div><span class="spacer"></span><a class="link" href="summary.csv" id="download">CSV</a></div>
+<div class="inline"><div id="stats"></div><span class="spacer"></span><div id="combined" class="inline"></div></div>
+<div id="issues" role="alert"></div>
+<main><aside>
+<div class="tools"><h2 id="listhead"></h2><input type="search" id="search" autocomplete="off"><select id="status"></select></div>
+<div id="samples"></div>
+</aside>
+<section id="panel" aria-live="polite">
+<div class="inline"><span class="chip" id="nucleus"></span><span class="badge" id="tag"></span><span class="spacer"></span><span class="small mono" id="job"></span></div>
+<h2 id="title"></h2><div id="meta"></div><div id="files" class="inline"></div><div id="notes"></div>
+<div id="chart">
+<div class="charthead inline"><strong id="plotTitle"></strong><span class="spacer"></span><span id="readout"></span><button id="reset"></button></div>
+<canvas id="plot" aria-label="NMR spectrum in ppm"></canvas>
+<div class="small" id="hint"></div><div id="labels"></div><div class="small" id="detail"></div>
+</div>
+<div id="blurb"></div>
+</section></main>
+<details id="omitted"><summary id="skiphead"></summary><ol id="skipped"></ol></details>
+<footer id="footer"></footer>
+</div>
+<script type="application/json" id="batch">/*BATCH_JSON*/</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("batch").textContent);
+let zh=!navigator.language||navigator.language.startsWith("zh"), active=data.items[0], view=null, drag=null;
+const preview=data.kind==="preview", tr=(cn,en)=>zh?cn:en;
+function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+const statusNames={
+  failed:["失败","Failed"],blocked:["启动受阻","Blocked"],pending:["待核验","Pending"],planned:["已规划","Planned"],
+  previously_verified:["上批已核验","Verified earlier"],verified:["原生导出已核验","Native exports checked"],preview:["离线预览","Preview"]
+};
+function status(s){return statusNames[s]?tr(...statusNames[s]):s}
+function axisName(i){return i.nucleus||(i.spectra?.[0]?.nuclei||[]).join("/")||tr("核种待确认","Unknown nucleus")}
+function stat(label,n){const d=node("div","","stat");d.append(node("strong",n),node("span",label));$("stats").append(d)}
+function render(){
+  document.documentElement.lang=zh?"zh-CN":"en";
+  $("lang").textContent=tr("English","中文");
+  $("heading").textContent=preview?tr("一维核磁谱预览","1D NMR screening"):tr("Mnova 批处理报告","Mnova batch report");
+  $("description").textContent=preview?tr("读取 Bruker 1r · 保留原始 ppm 坐标 · 未调用 Mnova","Bruker 1r · Original ppm axis · Independent of Mnova"):
+    [data.settings.recipe,data.session.version?"Mnova "+data.session.version:tr("等待原生执行结果","Awaiting native results"),data.run.slice(0,8)].join("  ·  ");
+  $("download").textContent=tr("下载批次汇总 ↓ CSV","Batch summary ↓ CSV");
+  $("combined").replaceChildren();
+  for(const f of data.tables||[]){
+    const l=node("a",f==="all-peaks.csv"?tr("合并峰表 ↓","All peaks ↓"):tr("合并积分表 ↓","All integrals ↓"),"link");
+    l.href=f;$("combined").append(l);
+  }
+  $("stats").replaceChildren();stat(tr("入选样品","Selected"),data.selected);
+  for(const [s,n] of Object.entries(data.counts))stat(status(s),n);
+  stat(tr("有提示","Review"),data.items.filter(r=>r.warnings.length).length);
+  stat(tr("跳过","Skipped"),data.skipped.length);
+  $("issues").replaceChildren(...data.issues.map(r=>node("p",r.source+" — "+r.error,"warning")));
+  $("listhead").textContent=tr("样品","Samples");
+  $("search").placeholder=tr("搜索样品或核种","Find a sample or nucleus");
+  $("search").setAttribute("aria-label",$("search").placeholder);
+  $("status").setAttribute("aria-label",tr("筛选状态","Filter by status"));
+  const cur=$("status").value;$("status").replaceChildren(new Option(tr("全部状态","All statuses"),""));
+  for(const s of Object.keys(data.counts))$("status").add(new Option(status(s),s));
+  $("status").value=cur;
+  $("omitted").hidden=!data.skipped.length;$("skiphead").textContent=tr("跳过的输入","Skipped inputs")+" ("+data.skipped.length+")";
+  $("skipped").replaceChildren(...data.skipped.slice(0,500).map(r=>node("li",r.source+" — "+r.reason)));
+  if(data.skipped.length>500)$("skipped").append(node("li",tr("完整清单见 summary.json","See summary.json for all inputs.")));
+  $("footer").textContent=tr("峰位、相位、基线和积分需要结合原谱复核。化学位移参照以实验记录为准。","Review shifts, phase, baseline and integrals against the spectra and experimental reference.")+"    ·    "+data.run.slice(0,12);
+  list();
+}
+function list(){
+  const q=$("search").value.trim().toLowerCase(), filter=$("status").value;
+  const items=data.items.filter(i=>(!filter||filter===i.status)&&[i.source,i.id,axisName(i),i.solvent].join(" ").toLowerCase().includes(q));
+  const target=$("samples");target.replaceChildren();$("panel").hidden=!items.length;
+  if(!items.length){target.append(node("p",tr("未找到匹配项","No matches"),"notice"));return}
+  if(!items.includes(active))active=items[0];
+  for(const i of items){
+    const b=node("button","","item");b.setAttribute("aria-pressed",String(i===active));
+    b.append(node("span",axisName(i),"chip"),node("b",i.source),node("span",status(i.status),"badge "+i.status));
+    b.onclick=()=>{active=i;for(const other of target.children)other.setAttribute("aria-pressed",String(other===b));show()};
+    target.append(b);
+  }show();
+}
+function show(){
+  const a=active;$("tag").textContent=status(a.status);$("tag").className="badge "+a.status;
+  $("nucleus").textContent=axisName(a);$("title").textContent=a.source;$("job").textContent=a.id;
+  const meta=[a.kind,a.solvent,a.pulse,a.axis?a.axis.mhz+" MHz":"",a.axis?a.axis.n+tr(" 点"," points"):"",
+    a.peak_count!=null?a.peak_count+tr(" 个"+(preview?"候选峰":"峰"),preview?" candidate peaks":" peaks"):"",
+    a.integral_count!=null?a.integral_count+tr(" 组积分"," integrals"):"",...(a.operations||[])];
+  $("meta").textContent=meta.filter(Boolean).join("   ·   ");$("files").replaceChildren();
+  for(const f of a.files){
+    if(!["peaks.csv","integrals.csv","spectrum.mnova","spectrum.pdf","trace.jdx"].includes(f))continue;
+    const l=node("a",f,"link");l.href="jobs/"+a.id+"/"+f;$("files").append(l);
+  }
+  $("notes").replaceChildren(...a.warnings.map(v=>node("p",v,"warning")));
+  if(a.error)$("notes").prepend(node("p",a.error,"warning"));
+  $("chart").hidden=!a.plot?.length;$("blurb").hidden=!!a.plot?.length;
+  $("blurb").textContent=a.status==="planned"?tr("输入副本与脚本已生成。请在有 NMR 授权的 Mnova 中运行并核验导出。","Copies and script prepared. Run in licensed Mnova and verify the exports."):
+    a.previous_run?tr("来源批次 ","Previous run ")+a.previous_run:
+    a.status==="verified"?tr("请打开 PDF 或原生文档查看谱图。","Open the PDF or native document to inspect the spectrum."):
+    tr("未找到可展示的已核验谱图。请查看批次状态和错误说明。","No checked plot available. See status and diagnostics.");
+  if($("chart").hidden)return;
+  $("plotTitle").textContent=preview?tr("实部谱线","Real spectrum"):tr("首项首条谱的峰位示意","Picked peaks · first trace");
+  $("reset").textContent=tr("全谱","Reset");
+  $("hint").textContent=tr("拖选横轴范围放大，双击复位。点击峰位查看局部。","Drag to zoom. Double-click to reset or choose a peak below.");
+  $("detail").textContent=preview?tr("按区间保留极值显示谱线。候选峰采用噪声倍数 ","Min/max envelope. Screening noise multiplier ")+data.settings.threshold+tr("，不代表结构归属或纯度。",". Review assignments independently."):
+    tr("最多显示首条一维谱的前 2,000 个峰。完整结果请查看导出文件。","Up to 2,000 picked peaks of the first 1D trace. See exports for full details.");
+  const labels=(a.labels||a.plot).slice().sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,12).sort((x,y)=>y[0]-x[0]);
+  $("labels").replaceChildren(...labels.map(p=>{const b=node("button",p[0].toFixed(4));b.onclick=()=>{
+    const dx=(extent[0]-extent[1])/100;view=[p[0]+dx,p[0]-dx];draw()
+  };return b}));
+  const x=a.plot.map(p=>p[0]);extent=[Math.max(...x),Math.min(...x)];
+  if(!preview){const m=(extent[0]-extent[1])*.045||.5;extent=[extent[0]+m,extent[1]-m]}
+  reset();
+}
+const canvas=$("plot"),ctx=canvas.getContext("2d");
+let extent,scale;
+function reset(){view=extent;drag=null;$("readout").textContent="";draw()}
+function draw(cursor){
+  if(!view||$("chart").hidden||$("panel").hidden)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(3,window.devicePixelRatio||1);
+  canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
+  const left=14,right=w-18,base=h-36,span=view[0]-view[1],usable=right-left;
+  if(usable<=0||span<=0)return;
+  const xs=x=>left+(view[0]-x)/span*usable;scale=x=>view[0]-(Math.max(left,Math.min(x,right))-left)*span/usable;
+  const visible=active.plot.filter(p=>p[0]>=view[1]&&p[0]<=view[0]);
+  const amps=visible.map(p=>p[1]);const high=Math.max(0,...amps),low=Math.min(0,...amps);
+  const ys=y=>base-9-(y-low)/(high-low||1)*(base-49);
+  const unit=span/Math.max(3,Math.floor(w/65)),pow=Math.pow(10,Math.floor(Math.log10(unit)));
+  const step=[1,2,2.5,5,10].find(v=>v*pow>=unit)*pow;
+  ctx.font="12px Consolas, monospace";ctx.fillStyle="#577280";ctx.textAlign="center";
+  for(let k=0;k<50;k++){
+    const v=(Math.ceil(view[1]/step)+k)*step;if(v>view[0])break;
+    const x=xs(v);ctx.fillStyle="#e8eff0";ctx.fillRect(x,15,1,base-15);
+    ctx.fillStyle="#516871";if(x>15&&x<w-15)ctx.fillText(String(+v.toPrecision(7)),x,base+15)
+  }
+  ctx.fillText("δ / ppm",w/2,h-3);ctx.fillStyle="#9cb0b4";ctx.fillRect(left,ys(0),usable,1);
+  ctx.lineWidth=1.45;ctx.strokeStyle="#007c72";ctx.lineJoin="round";ctx.beginPath();
+  for(const [p,v] of visible){if(!preview)ctx.moveTo(xs(p),ys(0));ctx.lineTo(xs(p),ys(v))}ctx.stroke();
+  const marks=(active.labels||active.plot).filter(p=>p[0]>=view[1]&&p[0]<=view[0]).slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  const seen=[];ctx.fillStyle="#153e4c";ctx.font="12px Consolas, monospace";
+  for(const [p,v] of marks){
+    const x=xs(p);if(x<25||x>w-25||seen.some(z=>Math.abs(x-z)<55)||seen.length>=10)continue;
+    seen.push(x);ctx.fillText(p.toFixed(span<1?4:2),x,Math.max(12,ys(v)-9));
+  }
+  if(cursor!==undefined){ctx.fillStyle="#c16a30";ctx.fillRect(cursor,14,1,base-14);$("readout").textContent=scale(cursor).toFixed(4)+" ppm";
+    if(drag!==null){ctx.fillStyle="rgba(0,118,109,.14)";ctx.fillRect(drag,14,cursor-drag,base-14)}}
+}
+canvas.onpointerdown=e=>{drag=e.offsetX;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>draw(e.offsetX);
+canvas.onpointerup=e=>{
+  if(drag!==null&&Math.abs(e.offsetX-drag)>7&&scale){
+    const a=scale(drag),b=scale(e.offsetX);if(Math.abs(a-b)>1e-5)view=[Math.max(a,b),Math.min(a,b)]
+  }drag=null;draw()
+};
+canvas.onpointercancel=()=>{drag=null;draw()};
+canvas.onpointerleave=()=>{if(drag===null){$("readout").textContent="";draw()}};
+canvas.ondblclick=$("reset").onclick=reset;$("lang").onclick=()=>{zh=!zh;render()};
+$("status").onchange=list;$("search").oninput=list;window.onresize=()=>draw();render();
+</script>
+</body>
+</html>
