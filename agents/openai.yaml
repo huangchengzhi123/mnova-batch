@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mnova Batch"
+  short_description: "Batch-process NMR data in Mnova and verify exports"
+  default_prompt: "Use $mnova-batch to inspect my NMR folder, process the requested spectra in Mnova and verify each output."
