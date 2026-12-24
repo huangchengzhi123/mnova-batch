@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import shutil
 import sys
 from pathlib import Path
@@ -15,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 NAME = "mnova-batch"
 CLIENTS = {
     "agents": ".agents",
-    "codex": ".codex",
+    "codex": ".agents",
     "claude": ".claude",
     "cursor": ".cursor",
     "gemini": ".gemini",
@@ -44,10 +43,8 @@ def location(client: str, project: Path | None = None) -> Path:
     if project:
         if not project.is_dir():
             raise ValueError("Select an existing project folder.")
-        key = {"codex": ".agents", "copilot": ".github"}.get(client, CLIENTS[client])
+        key = ".github" if client == "copilot" else CLIENTS[client]
         return project.resolve() / key / "skills"
-    if client == "codex" and os.environ.get("CODEX_HOME"):
-        return Path(os.environ["CODEX_HOME"]).expanduser().resolve() / "skills"
     return Path.home() / CLIENTS[client] / "skills"
 
 
